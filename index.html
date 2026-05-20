@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şeyma'ya Sürprizzz! 💕</title>
+    <!-- Konfeti Efekti İçin Gerekli Kütüphane -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* 🎨 CSS: Tasarım ve Pembe Tonları */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffdeff 0%, #ff9ebb 100%);
+            color: #4a1525;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 🤍 Arka Plandaki İçi Boş Beyaz Kalpler */
+        .background-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-heart {
+            position: absolute;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.4);
+            -webkit-text-stroke: 2px rgba(255, 255, 255, 0.7);
+            color: transparent;
+        }
+
+        /* 🎈 Uçuşan Kalpler Animasyonu */
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: #ff69b4;
+            font-size: 30px;
+            pointer-events: none;
+            animation: floatUp 4s linear infinite;
+            z-index: 2;
+        }
+
+        /* 🃏 Ana Kart Tasarımı */
+        .card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffb6c1;
+            padding: 35px 25px;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(233, 30, 99, 0.2);
+            transition: all 0.5s ease;
+            z-index: 10;
+        }
+
+        /* 🐱 1. EKRAN ELEMANLARI */
+        .cat-video {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #ff69b4;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 20px;
+            margin: 15px 0;
+            border: 2px solid #ffb6c1;
+            border-radius: 50px;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            color: #d81b60;
+            font-weight: bold;
+        }
+
+        button.btn {
+            background: linear-gradient(135deg, #ff69b4 0%, #d81b60 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(216, 27, 96, 0.3);
+            margin-top: 5px;
+        }
+
+        button.btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 🎁 2. EKRAN ELEMANLARI */
+        #second-screen {
+            display: none;
+            animation: popUp 0.6s ease forwards;
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        h1.birthday-text {
+            font-size: 30px;
+            color: #d81b60;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .random-message {
+            font-size: 16px;
+            color: #6a1b29;
+            margin-bottom: 25px;
+            font-style: italic;
+            line-height: 1.5;
+            background: rgba(255, 192, 203, 0.3);
+            padding: 15px;
+            border-radius: 15px;
+            border-left: 4px solid #ff69b4;
+        }
+
+        /* 📱 Paylaşım Alanı */
+        .share-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px dashed #ffb6c1;
+            display: none;
+            animation: popUp 0.4s ease forwards;
+        }
+
+        .whatsapp-btn {
+            background-color: #25D366 !important;
+            background: none;
+            margin-bottom: 15px;
+        }
+
+        /* ↩️ Geri Dönme Butonu Stili */
+        .back-btn {
+            background: linear-gradient(135deg, #757575 0%, #424242 100%) !important;
+            margin-bottom: 15px;
+            margin-left: 10px; /* Butonların yan yana veya dengeli durması için */
+        }
+
+        .qr-code-img {
+            width: 140px;
+            height: 140px;
+            margin-top: 10px;
+            border: 4px solid white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .error-msg {
+            color: #d81b60;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🤍 Arka Plandaki İçi Boş Beyaz Kalpler -->
+    <div class="background-hearts" id="bgHearts"></div>
+
+    <!-- 🐱 1. EKRAN: GİRİŞ -->
+    <div class="card" id="first-screen">
+        <img class="cat-video" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3N5c2Z0bmt0ZXNyeTZ6ZXp5M3R5NWh0bWFrb3p0cGl6bms5dG1iNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/GeimqsH0TLDt4tScGw/giphy.gif" alt="Dans Eden Kedi">
+        <p style="font-weight: bold; color: #880e4f;">Lütfen Adını Gir:</p>
+        <input type="text" id="nameInput" placeholder="Buraya yaz..." autocomplete="off">
+        <div class="error-msg" id="errorMsg">Hmm, bu doğru isim değil gibi? 🧐</div>
+        <button class="btn" onclick="checkName()">Giriş Yap ✨</button>
+    </div>
+
+    <!-- 🎈 2. EKRAN: KUTLAMA -->
+    <div class="card" id="second-screen">
+        <h1 class="birthday-text">🎉 DOĞUM GÜNÜN KUTLU OLSUN GÜZELLİK! 💖</h1>
+        
+        <!-- Her seferinde değişecek mesaj alanı -->
+        <div class="random-message" id="messageBox"></div>
+        
+        <button class="btn" id="mainShareBtn" onclick="showShare()">🔗 Sürprizi Paylaş</button>
+
+        <!-- Paylaş Alanı (WhatsApp, Geri Dön ve Karekod) -->
+        <div class="share-section" id="shareSection">
+            <!-- WhatsApp ile Gönder Butonu -->
+            <button class="btn whatsapp-btn" onclick="shareOnWhatsApp()">💬 WhatsApp</button>
+            
+            <!-- ↩️ Geri Dönme Tuşu -->
+            <button class="btn back-btn" onclick="hideShare()">↩️ Mesaja Dön</button>
+            <br>
+            <p style="font-size: 12px; font-weight: bold; color: #880e4f; margin-top: 10px;">Veya karekodu taratarak ulaş:</p>
+            <img class="qr-code-img" id="qrCode" src="" alt="Karekod">
+        </div>
+    </div>
+
+    <!-- ⚙️ JavaScript: Dinamik Fonksiyonlar -->
+    <script>
+        const siteLink = window.location.href; 
+
+        // 15 Farklı Doğum Günü Mesajı
+        const messages = [
+            "Hayatın tüm renkleri ve güzellikleri seninle olsun, iyi ki doğdun!",
+            "Yeni yaşında tüm hayallerin tek tek gerçeğe dönüşsün güzellik!",
+            "Senin gibi özel bir arkadaşa sahip olduğum için çok şanslıyım. Mutlu yıllar!",
+            "Gülüşün hiç eksik olmasın, yeni yaşın sana bolca huzur ve neşe getirsin.",
+            "Dünyanın en tatlı insanına, en tatlı yaş günü dilekleriyle... İyi ki varsın!",
+            "Bugün senin günün! Parıldamaktan ve hayatın tadını çıkarmaktan vazgeçme.",
+            "Yüzündeki o muhteşem gülümseme hiçbir zaman solmasın. Doğum günün kutlu olsun!",
+            "Geleceğin, kalbin kadar güzel ve parlak olsun. Mutlu yaşlar!",
+            "İyi ki doğdun! Hayatımıza kattığın tüm güzellikler için teşekkürler.",
+            "Yeni yaşın sana sağlık, başarı ve bitmek bilmeyen mutluluklar getirsin.",
+            "Sen bu dünyadaki en güzel şeyleri hak ediyorsun. Doğum günün kutlu olsun!",
+            "Yanında olamasam da kalbimin seninle attığını unutma. Harika bir yıl geçir!",
+            "Hayat sahnesinde her zaman başrolde ve en mutlu olman dileğiyle, iyi ki varsın!",
+            "Her yeni günün bir öncekinden çok daha heyecanlı ve güzel geçsin gülücük saçan insan!",
+            "Seninle geçen her an çok kıymetli. Yeni yaşında da bol bol kahkahalarımız olsun!"
+        ];
+
+        // Arka Plandaki İçi Boş Beyaz Kalpler
+        const bgHeartsContainer = document.getElementById("bgHearts");
+        for (let i = 0; i < 30; i++) {
+            const heart = document.createElement("div");
+            heart.classList.add("bg-heart");
+            heart.innerHTML = "♥";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.top = Math.random() * 100 + "vh";
+            const size = Math.random() * (40 - 15) + 15;
+            heart.style.fontSize = size + "px";
+            bgHeartsContainer.appendChild(heart);
+        }
+
+        // İsim Kontrolü
+        function checkName() {
+            const name = document.getElementById("nameInput").value.trim().toLowerCase();
+            const error = document.getElementById("errorMsg");
+            
+            if (name === "şeyma" || name === "seyma") {
+                document.getElementById("first-screen").style.display = "none";
+                document.getElementById("second-screen").style.display = "block";
+                
+                const randomIndex = Math.floor(Math.random() * messages.length);
+                document.getElementById("messageBox").innerText = messages[randomIndex];
+
+                startContinuousConfetti();
+                startFloatingHearts();
+            } else {
+                error.style.display = "block";
+                document.getElementById("nameInput").style.borderColor = "#d81b60";
+            }
+        }
+
+        // Konfeti Yağmuru
+        function startContinuousConfetti() {
+            var duration = 5 * 1000; 
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff69b4', '#ffb6c1', '#d81b60', '#ffffff'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff69b4', '#ffb6c1', '#d81b60', '#ffffff'] });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+
+        // Uçuşan Kalpler
+        function startFloatingHearts() {
+            setInterval(() => {
+                const heart = document.createElement("div");
+                heart.classList.add("floating-heart");
+                heart.innerHTML = "❤️";
+                heart.style.left = Math.random() * 100 + "vw";
+                heart.style.animationDuration = (Math.random() * 2 + 3) + "s"; 
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, 4000);
+            }, 300);
+        }
+
+        // Paylaş Alanını Göster
+        function showShare() {
+            document.getElementById("shareSection").style.display = "block";
+            document.getElementById("mainShareBtn").style.display = "none"; // Ana paylaş butonunu gizle ki kalabalık yapmasın
+            document.getElementById("qrCode").src = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=" + encodeURIComponent(siteLink);
+        }
+
+        // ↩️ Paylaş Alanını Gizle ve Mesaja Geri Dön
+        function hideShare() {
+            document.getElementById("shareSection").style.display = "none";
+            document.getElementById("mainShareBtn").style.display = "inline-block"; // Ana paylaş butonunu tekrar göster
+        }
+
+        // WhatsApp Paylaşım
+        function shareOnWhatsApp() {
+            const text = "Şeyma'nın doğum günü sürprizini gördün mü? Sen de bak! 🎉💖 \n\n" + siteLink;
+            const whatsappUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+            window.open(whatsappUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
